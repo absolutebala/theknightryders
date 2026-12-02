@@ -62,6 +62,10 @@ function LoginForm() {
       if (typeof metaReason === "string" && metaReason.trim()) {
         await supabase.rpc("save_join_reason", { p_reason: metaReason });
       }
+      const metaPhone = data.user.user_metadata?.phone;
+      if (typeof metaPhone === "string" && metaPhone.trim()) {
+        await supabase.rpc("save_signup_info", { p_phone: metaPhone, p_reason: typeof metaReason === "string" ? metaReason : "" });
+      }
       const { data: member } = await supabase
         .from("members")
         .select("id, handle, is_hidden")

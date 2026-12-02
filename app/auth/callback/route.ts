@@ -27,6 +27,11 @@ export async function GET(request: Request) {
         await supabase.rpc("save_join_reason", { p_reason: joinReason });
       }
 
+      const phoneParam = searchParams.get("phone") || data.user.user_metadata?.phone;
+      if (typeof phoneParam === "string" && phoneParam.trim()) {
+        await supabase.rpc("save_signup_info", { p_phone: phoneParam, p_reason: typeof joinReason === "string" ? joinReason : "" });
+      }
+
       const { data: member } = await supabase
         .from("members")
         .select("id, handle, is_hidden")

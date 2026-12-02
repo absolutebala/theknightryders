@@ -13,7 +13,24 @@ type AccessRequest = {
   reviewed_at?: string | null;
   reviewed_by?: string | null;
   join_reason?: string | null;
+  phone?: string | null;
 };
+
+function WhatsAppButton({ phone, name }: { phone?: string | null; name: string | null }) {
+  if (!phone) return <span style={{ fontSize: 12, color: "var(--grey)" }}>No phone on file</span>;
+  const digits = phone.replace(/[^0-9]/g, "");
+  const text = `Hi ${name || "there"}, this is the admin from The Knight Ryders. We received your request to join the club and would like to say hello before we approve it.`;
+  return (
+    <a
+      href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ display: "inline-block", background: "#25D366", color: "#fff", borderRadius: 8, padding: "7px 14px", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
+    >
+      WhatsApp
+    </a>
+  );
+}
 
 type TemplateRequest = {
   id: string;
@@ -301,7 +318,7 @@ export default function AdminRequestTabs({
                   <div key={req.id} style={rowStyle}>
                     <div>
                       <div style={{ fontWeight: 700, color: "var(--navy)" }}>{req.full_name || "(no name provided)"}</div>
-                      <div style={{ fontSize: 13, color: "var(--grey)" }}>{req.email}</div>
+                      <div style={{ fontSize: 13, color: "var(--grey)" }}>{req.email}{req.phone ? <> &middot; <b>+{req.phone}</b></> : null}</div>
                       <div style={{ fontSize: 11.5, color: "var(--grey)", marginTop: 2 }}>
                         Requested {new Date(req.requested_at).toLocaleString("en-IN")}
                       </div>
@@ -309,7 +326,10 @@ export default function AdminRequestTabs({
                         <b>Why join:</b> {req.join_reason || <i style={{ color: "var(--grey)" }}>Not provided</i>}
                       </div>
                     </div>
-                    <UniversalRequestActions id={req.id} status="pending" approveFn="approve_pending_request" rejectFn="reject_pending_request" />
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                      <WhatsAppButton phone={req.phone} name={req.full_name} />
+                      <UniversalRequestActions id={req.id} status="pending" approveFn="approve_pending_request" rejectFn="reject_pending_request" />
+                    </div>
                   </div>
                 ))}
               </div>
