@@ -14,6 +14,8 @@ type AccessRequest = {
   reviewed_by?: string | null;
   join_reason?: string | null;
   phone?: string | null;
+  bike_model?: string | null;
+  gear?: string[];
 };
 
 function WhatsAppButton({ phone, name }: { phone?: string | null; name: string | null }) {
@@ -325,6 +327,11 @@ export default function AdminRequestTabs({
                       <div style={{ fontSize: 13, color: "var(--dark)", marginTop: 8, background: "var(--mint)", borderRadius: 8, padding: "8px 12px", maxWidth: 560, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
                         <b>Why join:</b> {req.join_reason || <i style={{ color: "var(--grey)" }}>Not provided</i>}
                       </div>
+                      {(req.bike_model || (req.gear && req.gear.length > 0)) && (
+                        <div style={{ fontSize: 13, color: "var(--dark)", marginTop: 6 }}>
+                          <b>Bike:</b> {req.bike_model || "-"} &middot; <b>Gear:</b> {req.gear && req.gear.length > 0 ? req.gear.join(", ") : "none listed"}
+                        </div>
+                      )}
                     </div>
                     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                       <WhatsAppButton phone={req.phone} name={req.full_name} />
