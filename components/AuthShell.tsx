@@ -1,8 +1,4 @@
-import { thumb } from "@/lib/img";
 import type { ReactNode, Ref } from "react";
-
-const LOGO =
-  "https://hnetzvknrnvscvlnqoct.supabase.co/storage/v1/object/public/homepage/site-assets/tkr-logo-white.png";
 
 /** Shared look for the login and signup pages: brand panel on the left, form card on the right. */
 export default function AuthShell({
@@ -18,8 +14,6 @@ export default function AuthShell({
     <div className="auth-page">
       <div className="auth-page-inner">
         <aside className="auth-side">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb(LOGO, 256)} alt="The Knight Ryders" className="auth-side-logo" />
           <span className="auth-side-eyebrow">{mode === "join" ? "Join the Brotherhood" : "Welcome back, Knight"}</span>
           <h2>
             Ride till the <span>last mile.</span>
