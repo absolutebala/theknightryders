@@ -142,18 +142,6 @@ export default function SignupPage() {
 
         {error && <div className="auth-error">{error}</div>}
 
-        <div className="field">
-          <label htmlFor="reason">Why do you want to join the club? *</label>
-          <textarea
-            id="reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={3}
-            maxLength={1500}
-            placeholder="Tell us a bit about yourself and your riding"
-            style={{ width: "100%", padding: "11px 14px", border: "1.5px solid #c7d3cf", borderRadius: 8, fontSize: 15, fontFamily: "inherit", resize: "vertical" }}
-          />
-        </div>
 
         <div className="field">
           <label htmlFor="phone">Mobile number (WhatsApp) *</label>
@@ -187,6 +175,19 @@ export default function SignupPage() {
               </label>
             ))}
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="reason">Why do you want to join the club? *</label>
+          <textarea
+            id="reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            maxLength={1500}
+            placeholder="Tell us a bit about yourself and your riding"
+            style={{ width: "100%", padding: "11px 14px", border: "1.5px solid #c7d3cf", borderRadius: 8, fontSize: 15, fontFamily: "inherit", resize: "vertical" }}
+          />
         </div>
 
 
