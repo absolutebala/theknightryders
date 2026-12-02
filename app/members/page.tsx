@@ -52,6 +52,15 @@ export default async function MembersPage() {
   }
 
   if (!member) {
+    // Someone who is not in our database yet must give a mobile number and
+    // why they want to join before a request is raised for the admin.
+    // (Error-tolerant: if the table does not exist yet, we skip the check.)
+    const { data: info, error: infoError } = await supabase.rpc("my_signup_info");
+    const hasInfo = Array.isArray(info) && info.length > 0 && !!info[0].phone;
+    if (!infoError && !hasInfo) {
+      redirect("/signup");
+    }
+
     // Check for an existing pending request first, so we don't spam the
     // admin inbox on every page reload.
     const { data: existingRequest } = await supabase

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { normalizePhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
@@ -8,6 +10,57 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [reason, setReason] = useState("");
+  const [phone, setPhone] = useState("");
+  const router = useRouter();
+  const topRef = useRef<HTMLDivElement>(null);
+  // Set when someone is already signed in but has not given their phone / reason yet.
+  const [completing, setCompleting] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data }) => {
+      const user = data.user;
+      if (!user) return;
+      // Existing members have nothing to complete here.
+      const { data: member } = await supabase.from("members").select("id").eq("user_id", user.id).maybeSingle();
+      if (member) {
+        router.replace("/members");
+        return;
+      }
+      setCompleting(true);
+      setName(user.user_metadata?.full_name ?? "");
+      setEmail(user.email ?? "");
+      setError("Please complete your details (mobile number and why you want to join) to finish signing up.");
+    });
+  }, []);
+
+  // Shared check for every sign-up route. Scrolls up and shows the message when something is missing.
+  function validateDetails(): string | null {
+    if (!reason.trim()) return "Please tell us why you want to join the club.";
+    if (!phone.trim()) return "Please enter your mobile number.";
+    if (!normalizePhone(phone)) return "Please enter a valid mobile number (10 digits, or with country code).";
+    return null;
+  }
+  function fail(msg: string) {
+    setError(msg);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleComplete(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const msg = validateDetails();
+    if (msg) return fail(msg);
+    setLoading(true);
+    const supabase = createClient();
+    const { error: saveErr } = await supabase.rpc("save_signup_info", { p_phone: normalizePhone(phone), p_reason: reason.trim() });
+    await supabase.rpc("save_join_reason", { p_reason: reason.trim() });
+    setLoading(false);
+    if (saveErr) return fail(saveErr.message);
+    router.push("/members");
+    router.refresh();
+  }
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -15,17 +68,15 @@ export default function SignupPage() {
 
   async function handleGoogleSignup() {
     setError(null);
-    if (!reason.trim()) {
-      setError("Please tell us why you want to join the club.");
-      return;
-    }
+    const msg = validateDetails();
+    if (msg) return fail(msg);
     setGoogleLoading(true);
 
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/members&reason=${encodeURIComponent(reason.trim().slice(0, 1500))}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/members&reason=${encodeURIComponent(reason.trim().slice(0, 1500))}&phone=${encodeURIComponent(normalizePhone(phone) ?? "")}`,
       },
     });
 
@@ -38,10 +89,8 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!reason.trim()) {
-      setError("Please tell us why you want to join the club.");
-      return;
-    }
+    const msg = validateDetails();
+    if (msg) return fail(msg);
     setLoading(true);
 
     const supabase = createClient();
@@ -49,7 +98,7 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { full_name: name, join_reason: reason.trim() },
+        data: { full_name: name, join_reason: reason.trim(), phone: normalizePhone(phone) },
       },
     });
 
@@ -82,7 +131,7 @@ export default function SignupPage() {
 
   return (
     <div className="auth-wrap">
-      <div className="auth-card">
+      <div className="auth-card" ref={topRef}>
         <h1>Join the Club</h1>
         <p className="sub">Create your Knight Ryders member account.</p>
 
@@ -94,7 +143,6 @@ export default function SignupPage() {
             id="reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            required
             rows={3}
             maxLength={1500}
             placeholder="Tell us a bit about yourself and your riding"
@@ -102,7 +150,30 @@ export default function SignupPage() {
           />
         </div>
 
+        <div className="field">
+          <label htmlFor="phone">Mobile number (WhatsApp) *</label>
+          <input
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="e.g. 98765 43210"
+          />
+        </div>
 
+
+        {completing ? (
+          <form onSubmit={handleComplete}>
+            <p style={{ fontSize: 14, color: "var(--grey)", marginBottom: 14 }}>
+              Signed in as <b>{email}</b>
+            </p>
+            <button type="submit" className="btn btn-amber auth-submit" disabled={loading}>
+              {loading ? "Saving…" : "Submit for approval"}
+            </button>
+          </form>
+        ) : (
+          <>
         <button
           type="button"
           onClick={handleGoogleSignup}
@@ -197,6 +268,8 @@ export default function SignupPage() {
             {loading ? "Creating account…" : "Sign Up"}
           </button>
         </form>
+          </>
+        )}
 
         <div className="auth-footer">
           Already a member? <a href="/login">Log in</a>

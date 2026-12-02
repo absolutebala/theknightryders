@@ -38,6 +38,7 @@ export default async function AdminPage() {
     { data: contactMessagesRaw },
     { data: profilePendingCount },
     { data: joinReasonsRaw },
+    { data: signupPhonesRaw },
   ] = await Promise.all([
     supabase
       .from("pending_requests")
@@ -73,13 +74,21 @@ export default async function AdminPage() {
     supabase.rpc("get_contact_messages"),
     supabase.rpc("get_profile_update_pending_count"),
     supabase.rpc("get_join_reasons"),
+    supabase.rpc("get_signup_phones"),
   ]);
 
   const reasonByEmail = new Map(
     ((joinReasonsRaw ?? []) as { email: string; reason: string }[]).map((r) => [r.email.toLowerCase(), r.reason])
   );
+  const phoneByEmail = new Map(
+    ((signupPhonesRaw ?? []) as { email: string; phone: string }[]).map((r) => [r.email.toLowerCase(), r.phone])
+  );
   const withReason = <T extends { email: string }>(rows: T[] | null) =>
-    (rows ?? []).map((r) => ({ ...r, join_reason: reasonByEmail.get(r.email.toLowerCase()) ?? null }));
+    (rows ?? []).map((r) => ({
+      ...r,
+      join_reason: reasonByEmail.get(r.email.toLowerCase()) ?? null,
+      phone: phoneByEmail.get(r.email.toLowerCase()) ?? null,
+    }));
 
   type TemplateRow = {
     id: string;
