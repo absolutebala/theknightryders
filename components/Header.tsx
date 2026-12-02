@@ -242,7 +242,7 @@ export default function Header({
                 <span style={{ fontSize: 10, color: "var(--red)" }}>&#9662;</span>
               </button>
             ) : (
-              <a href="/login">Login</a>
+              <a href="/signup">Join the Club</a>
             )}
 
             {authUser && userMenuOpen && (
@@ -345,7 +345,7 @@ export default function Header({
             <a href="https://www.youtube.com/@TheKnightRyders1" target="_blank" rel="noopener">Video</a>
             <a href="/media">Media</a>
             <a href="/contact">Contact Us</a>
-            {!authUser && <a href="/login">Login</a>}
+            {!authUser && <a href="/signup">Join the Club</a>}
           </nav>
         )}
       </header>
