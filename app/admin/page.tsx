@@ -81,13 +81,15 @@ export default async function AdminPage() {
     ((joinReasonsRaw ?? []) as { email: string; reason: string }[]).map((r) => [r.email.toLowerCase(), r.reason])
   );
   const phoneByEmail = new Map(
-    ((signupPhonesRaw ?? []) as { email: string; phone: string }[]).map((r) => [r.email.toLowerCase(), r.phone])
+    ((signupPhonesRaw ?? []) as { email: string; phone: string; gear?: string[]; bike_model?: string | null }[]).map((r) => [r.email.toLowerCase(), r])
   );
   const withReason = <T extends { email: string }>(rows: T[] | null) =>
     (rows ?? []).map((r) => ({
       ...r,
       join_reason: reasonByEmail.get(r.email.toLowerCase()) ?? null,
-      phone: phoneByEmail.get(r.email.toLowerCase()) ?? null,
+      phone: phoneByEmail.get(r.email.toLowerCase())?.phone ?? null,
+      bike_model: phoneByEmail.get(r.email.toLowerCase())?.bike_model ?? null,
+      gear: phoneByEmail.get(r.email.toLowerCase())?.gear ?? [],
     }));
 
   type TemplateRow = {

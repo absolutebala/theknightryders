@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AuthShell from "@/components/AuthShell";
 
 function LoginForm() {
   const router = useRouter();
@@ -64,7 +65,7 @@ function LoginForm() {
       }
       const metaPhone = data.user.user_metadata?.phone;
       if (typeof metaPhone === "string" && metaPhone.trim()) {
-        await supabase.rpc("save_signup_info", { p_phone: metaPhone, p_reason: typeof metaReason === "string" ? metaReason : "" });
+        await supabase.rpc("save_signup_info", { p_phone: metaPhone, p_reason: typeof metaReason === "string" ? metaReason : "", p_gear: Array.isArray(data.user.user_metadata?.gear) ? data.user.user_metadata.gear : [], p_bike: data.user.user_metadata?.bike_model ?? null });
       }
       const { data: member } = await supabase
         .from("members")
@@ -107,8 +108,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="auth-wrap">
-      <div className="auth-card">
+    <AuthShell mode="login">
         <h1>Member Login</h1>
         <p className="sub">Sign in to access the members&apos; area.</p>
 
@@ -217,8 +217,7 @@ function LoginForm() {
         <div className="auth-footer">
           New here? <a href="/signup">Create an account</a>
         </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 

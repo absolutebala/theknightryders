@@ -29,7 +29,14 @@ export async function GET(request: Request) {
 
       const phoneParam = searchParams.get("phone") || data.user.user_metadata?.phone;
       if (typeof phoneParam === "string" && phoneParam.trim()) {
-        await supabase.rpc("save_signup_info", { p_phone: phoneParam, p_reason: typeof joinReason === "string" ? joinReason : "" });
+        const gearParam = searchParams.get("gear");
+        const gearList = gearParam ? gearParam.split("|").filter(Boolean) : Array.isArray(data.user.user_metadata?.gear) ? data.user.user_metadata.gear : [];
+        await supabase.rpc("save_signup_info", {
+          p_phone: phoneParam,
+          p_reason: typeof joinReason === "string" ? joinReason : "",
+          p_gear: gearList,
+          p_bike: searchParams.get("bike") || data.user.user_metadata?.bike_model || null,
+        });
       }
 
       const { data: member } = await supabase

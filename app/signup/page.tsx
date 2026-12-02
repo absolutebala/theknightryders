@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { normalizePhone } from "@/lib/phone";
+import AuthShell from "@/components/AuthShell";
+
+const GEAR_OPTIONS = ["Full-face helmet", "Riding gloves", "Riding jacket", "Riding shoes", "Riding pants"];
+const BIKE_MODELS = ["H'ness CB350", "CB350 RS", "CB350 (other)", "CB500X", "CB300R", "Other Honda", "I don't own one yet"];
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
@@ -11,6 +15,9 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [reason, setReason] = useState("");
   const [phone, setPhone] = useState("");
+  const [gear, setGear] = useState<string[]>([]);
+  const [bike, setBike] = useState("");
+  const toggleGear = (g: string) => setGear((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
   const router = useRouter();
   const topRef = useRef<HTMLDivElement>(null);
   // Set when someone is already signed in but has not given their phone / reason yet.
@@ -39,6 +46,7 @@ export default function SignupPage() {
     if (!reason.trim()) return "Please tell us why you want to join the club.";
     if (!phone.trim()) return "Please enter your mobile number.";
     if (!normalizePhone(phone)) return "Please enter a valid mobile number (10 digits, or with country code).";
+    if (!bike) return "Please select the model of your bike.";
     return null;
   }
   function fail(msg: string) {
@@ -54,7 +62,7 @@ export default function SignupPage() {
     if (msg) return fail(msg);
     setLoading(true);
     const supabase = createClient();
-    const { error: saveErr } = await supabase.rpc("save_signup_info", { p_phone: normalizePhone(phone), p_reason: reason.trim() });
+    const { error: saveErr } = await supabase.rpc("save_signup_info", { p_phone: normalizePhone(phone), p_reason: reason.trim(), p_gear: gear, p_bike: bike });
     await supabase.rpc("save_join_reason", { p_reason: reason.trim() });
     setLoading(false);
     if (saveErr) return fail(saveErr.message);
@@ -76,7 +84,7 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/members&reason=${encodeURIComponent(reason.trim().slice(0, 1500))}&phone=${encodeURIComponent(normalizePhone(phone) ?? "")}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/members&reason=${encodeURIComponent(reason.trim().slice(0, 1500))}&phone=${encodeURIComponent(normalizePhone(phone) ?? "")}&bike=${encodeURIComponent(bike)}&gear=${encodeURIComponent(gear.join("|"))}`,
       },
     });
 
@@ -98,7 +106,7 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { full_name: name, join_reason: reason.trim(), phone: normalizePhone(phone) },
+        data: { full_name: name, join_reason: reason.trim(), phone: normalizePhone(phone), bike_model: bike, gear },
       },
     });
 
@@ -114,8 +122,7 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div className="auth-wrap">
-        <div className="auth-card">
+      <AuthShell mode="join">
           <h1>Check your inbox</h1>
           <p className="sub">
             We&apos;ve sent a confirmation link to {email}. Confirm your
@@ -124,14 +131,12 @@ export default function SignupPage() {
           <a className="btn btn-amber auth-submit" href="/login">
             Go to Login
           </a>
-        </div>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="auth-wrap">
-      <div className="auth-card" ref={topRef}>
+    <AuthShell mode="join" cardRef={topRef}>
         <h1>Join the Club</h1>
         <p className="sub">Create your Knight Ryders member account.</p>
 
@@ -160,6 +165,28 @@ export default function SignupPage() {
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g. 98765 43210"
           />
+        </div>
+
+        <div className="field">
+          <label htmlFor="bike">Model of your bike *</label>
+          <select id="bike" value={bike} onChange={(e) => setBike(e.target.value)}>
+            <option value="">Select your bike</option>
+            {BIKE_MODELS.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <span className="auth-section-label">Which riding gear do you have?</span>
+          <div className="gear-grid">
+            {GEAR_OPTIONS.map((g) => (
+              <label key={g} className={"gear-opt" + (gear.includes(g) ? " on" : "")}>
+                <input type="checkbox" checked={gear.includes(g)} onChange={() => toggleGear(g)} />
+                {g}
+              </label>
+            ))}
+          </div>
         </div>
 
 
@@ -274,7 +301,6 @@ export default function SignupPage() {
         <div className="auth-footer">
           Already a member? <a href="/login">Log in</a>
         </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
