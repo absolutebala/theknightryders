@@ -47,6 +47,57 @@ const oldUrlRedirects: { source: string; destination: string }[] = [
   },
 ];
 
+// Bulk redirects for the old WordPress site (from Search Console's 404 report,
+// Dec 2026): member pages, tag/category/blog/date archives, the forum, and old
+// story posts. Individual story slugs have no exact equivalent, so they go to
+// the closest section.
+const oldStorySlugs = [
+  "tips-for-motorcycle-riding-in-the-mountains",
+  "celebrating-75th-independence-day-celebrations-with-75-cb350-bikes",
+  "75th-independence-day-celebrations-at-don-bosco-school-vyasarpadi-on-7-august-2022",
+  "75th-independence-day-celebration-with-75-honda-cb-350-bikers",
+  "casino-royale-ride-goa-25-30-january-2023",
+  "misty-ride-to-munnar",
+  "sojourn-with-the-queen",
+  "ride-experience-to-gods-own-country",
+  "a-trip-to-thally-little-england-of-india-with-the-knight-ryders",
+  "arjuna-arjuna-winter-ride-valparai",
+  "mystic-trails-a-mesmerizing-motorcycle-ride-to-enchanting-kanthalloor",
+  "kolli-hill-ride",
+  "group-bike-ride-to-dhanushkodi-and-arichalmunai",
+  "munnar-group-bike-ride-of-emotions",
+  "ride-83-thekkady-diaries-rain-rides-a-forgotten-birthday",
+  "a-trip-to-agumbe-the-cherrapunji-of-south-india",
+  "chandragiri-fort-ride-march-1-2026",
+  "best-bike-riding-boots",
+  "what-it-takes-to-make-a-knight",
+  "300000-km-of-passion-celebrating-manivannan-m-r-the-rider-who-redefined-limits",
+];
+const legacyWordPressRedirects: { source: string; destination: string }[] = [
+  { source: "/user/:path*", destination: "/members-directory" },
+  { source: "/tag/:path*", destination: "/rides/past" },
+  { source: "/category/:path*", destination: "/rides/past" },
+  { source: "/blog", destination: "/rides/past" },
+  { source: "/blog/:path*", destination: "/rides/past" },
+  { source: "/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})", destination: "/rides/past" },
+  { source: "/:year(\\d{4})/:month(\\d{2})", destination: "/rides/past" },
+  { source: "/forum", destination: "/members-directory" },
+  { source: "/forum/:path*", destination: "/members-directory" },
+  { source: "/default-user-group", destination: "/members-directory" },
+  { source: "/user-photos", destination: "/media" },
+  { source: "/founding-members", destination: "/about" },
+  { source: "/core-members", destination: "/about" },
+  { source: "/badge-page", destination: "/members-directory" },
+  { source: "/upcoming-rides", destination: "/rides/upcoming" },
+  { source: "/privacy-policy-2", destination: "/" },
+  { source: "/consent-2", destination: "/" },
+  { source: "/donation-to-ngo", destination: "/about" },
+  { source: "/family-gatherings/:path*", destination: "/about" },
+  ...["tree-planting-2023-may-25", "tree-planting-2023-may-15", "tree-planting-2023-june-27", "tree-planting-2023-august-17"].map((slug) => ({ source: `/${slug}`, destination: "/about" })),
+  { source: "/:slug(oct-2023-quarterly-newsletter|july-2023-quarterly-newsletter)", destination: "/about" },
+  ...oldStorySlugs.map((slug) => ({ source: `/${slug}`, destination: "/rides/past" })),
+];
+
 const nextConfig: NextConfig = {
   images: {
     minimumCacheTTL: 31536000,
@@ -68,6 +119,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...oldUrlRedirects.map((r) => ({ ...r, permanent: true })),
+      ...legacyWordPressRedirects.map((r) => ({ ...r, permanent: true })),
       {
         // The old site nested every individual ride post under this path,
         // and the migration preserved WordPress slugs verbatim for these
