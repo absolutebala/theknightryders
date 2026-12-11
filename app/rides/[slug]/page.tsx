@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ride.ride_date ? ` on ${new Date(ride.ride_date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}` : ""
   }. A group bike riding community in Chennai.`;
   const description = ride.description
-    ? ride.description.replace(/\s+/g, " ").trim().slice(0, 155).replace(/\s+\S*$/, "") + "..."
+    ? ride.description.replace(/[*#]/g, "").replace(/\s+/g, " ").trim().slice(0, 155).replace(/\s+\S*$/, "") + "..."
     : fallback;
   return {
     title: `${place} Group Bike Ride`,

@@ -1,5 +1,6 @@
 import { extractHighlights } from "@/lib/rideHighlights";
 import { parseRideDetails, parseRideDays } from "@/lib/rideDetails";
+import { stripMarkdown } from "@/lib/inlineFormat";
 
 /**
  * Quick-scan highlights shown above a ride's full story. If the story has
@@ -7,7 +8,8 @@ import { parseRideDetails, parseRideDays } from "@/lib/rideDetails";
  * they become labelled cards, with total duration computed from flag-off
  * and reached times. Otherwise falls back to auto-picked key sentences.
  */
-export default function RideHighlights({ description }: { description: string | null }) {
+export default function RideHighlights({ description: rawDescription }: { description: string | null }) {
+  const description = rawDescription ? stripMarkdown(rawDescription) : rawDescription;
   const days = parseRideDays(description);
   if (days) {
     return (
