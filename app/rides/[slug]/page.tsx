@@ -251,6 +251,27 @@ export default async function RideDetailPage({
                 autoDestination={cleanRideTitle(ride.title)}
                 isAdmin={isAdmin}
               />
+            <div style={{ marginTop: 22 }}>
+              <RideParticipantsEditor
+                rideId={ride.id}
+                isAdmin={isAdmin}
+                sharedKm={totalKm}
+                participants={participants.map((p) => ({
+                  id: p.id,
+                  member_id: p.member_id,
+                  rider_name: p.rider_name,
+                  member: p.member_id ? memberById.get(p.member_id) ?? null : null,
+                }))}
+              />
+            </div>
+            {viewerMember && !viewerIsParticipant && (
+              <div style={{ textAlign: "center", marginTop: 16 }}>
+                <AddMeToRideButton
+                  rideId={ride.id}
+                  initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
+                />
+              </div>
+            )}
             </div>
           </div>
         </div>
@@ -278,35 +299,6 @@ export default async function RideDetailPage({
                 gallery={(ride.gallery as string[]) ?? []}
                 currentUrl={ride.whatsapp_card_photo_url}
               />
-            )}
-
-            <div
-              style={{
-                background: "var(--mint)",
-                borderRadius: 14,
-                padding: 22,
-                marginTop: 28,
-              }}
-            >
-              <RideParticipantsEditor
-                rideId={ride.id}
-                isAdmin={isAdmin}
-                sharedKm={totalKm}
-                participants={participants.map((p) => ({
-                  id: p.id,
-                  member_id: p.member_id,
-                  rider_name: p.rider_name,
-                  member: p.member_id ? memberById.get(p.member_id) ?? null : null,
-                }))}
-              />
-            </div>
-            {viewerMember && !viewerIsParticipant && (
-              <div style={{ textAlign: "center", marginTop: 16 }}>
-                <AddMeToRideButton
-                  rideId={ride.id}
-                  initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
-                />
-              </div>
             )}
           </aside>
         </div>
