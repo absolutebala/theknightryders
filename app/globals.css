@@ -599,7 +599,7 @@ nav li.has-dropdown>a::after{color:var(--amber);}
 .ride-side{padding-top:40px;}
 .ride-side .ride-riders-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
 .ride-stats-two-col .gallery-grid{grid-template-columns:repeat(4,1fr);gap:10px;}
-.ride-side .ride-rider-card{padding:10px 6px;height:132px;box-sizing:border-box;justify-content:center;overflow:hidden;}
+.ride-side .ride-rider-card{height:220px;box-sizing:border-box;justify-content:flex-start;overflow:hidden;}
 .ride-side .ride-rider-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;}
 .ride-side .gallery-grid{grid-template-columns:1fr 1fr;gap:10px;}
 @media(max-width:900px){.ride-two-col{grid-template-columns:1fr;gap:10px;}.ride-side{padding-top:0;}}
