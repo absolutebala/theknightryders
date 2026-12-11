@@ -603,3 +603,9 @@ nav li.has-dropdown>a::after{color:var(--amber);}
 .ride-side .gallery-grid{grid-template-columns:1fr 1fr;gap:10px;}
 @media(max-width:900px){.ride-two-col{grid-template-columns:1fr;gap:10px;}.ride-side{padding-top:0;}}
 .ride-stats-two-col{width:100%;max-width:760px;min-width:0;}
+
+/* Homepage banner: heading, buttons and stats sit at the bottom of the banner */
+.hero{align-items:stretch;padding-bottom:56px;}
+.hero-content-row{align-self:stretch;align-items:stretch;min-height:calc(100dvh - 136px);}
+.hero-inner{align-self:stretch;justify-content:flex-end;}
+@media(max-width:900px){.hero-content-row{min-height:0;}}
