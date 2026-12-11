@@ -595,7 +595,7 @@ nav li.has-dropdown>a::after{color:var(--amber);}
 @media(max-width:900px){.auth-page-inner{grid-template-columns:1fr;gap:34px;}.auth-side{text-align:center;}.auth-side p{margin-left:auto;margin-right:auto;}.auth-perks{display:none;}.auth-side-logo{margin-left:auto;margin-right:auto;height:60px;}.auth-page{padding:40px 16px 60px;}}
 
 /* Ride page: story on the left, photos + riders on the right */
-.ride-two-col{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;align-items:start;max-width:1180px;}
+.ride-two-col{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:40px;align-items:start;max-width:1180px;}
 .ride-side{padding-top:40px;}
 .ride-side .ride-riders-grid{grid-template-columns:repeat(3,1fr);gap:10px;}
 .ride-stats-two-col .gallery-grid{grid-template-columns:repeat(4,1fr);gap:10px;}
