@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { parseItinerary } from "@/lib/parseItinerary";
 import { isStoryHeading } from "@/lib/rideDetails";
+import { renderInline } from "@/lib/inlineFormat";
 
 
 export default function RideDescriptionEditor({
@@ -98,7 +99,7 @@ export default function RideDescriptionEditor({
           <div>
             {itinerary.intro && (
               <p style={{ color: "var(--dark)", fontSize: 15.5, lineHeight: 1.7, marginTop: 0, marginBottom: 20 }}>
-                {itinerary.intro}
+                {renderInline(itinerary.intro)}
               </p>
             )}
             <div
@@ -150,11 +151,27 @@ export default function RideDescriptionEditor({
               return lines.map((line, i) => {
                 const t = line.trim();
                 if (!t) return null;
+                const hm = t.match(/^#{1,6}\s*(.+)$/);
+                if (description && hm) {
+                  return (
+                    <h3 key={i} style={{ margin: "22px 0 8px", fontSize: 17, fontWeight: 800, lineHeight: 1.35, color: "var(--cta-blue)", fontStyle: "normal" }}>
+                      {renderInline(hm[1])}
+                    </h3>
+                  );
+                }
+                const bm = t.match(/^[*\-\u2022]\s+(.+)$/);
+                if (description && bm) {
+                  return (
+                    <p key={i} style={{ margin: "0 0 6px", paddingLeft: 18, textIndent: -14 }}>
+                      &bull; {renderInline(bm[1])}
+                    </p>
+                  );
+                }
                 const m = line.match(/^\s*([A-Za-z][A-Za-z \-]{1,24}?)\s*:\s*(.*)$/);
                 if (description && m && isStoryHeading(m[1])) {
                   return (
                     <p key={i} style={{ margin: "0 0 6px" }}>
-                      <strong style={{ color: "var(--cta-blue)", fontWeight: 800 }}>{m[1].trim()}:</strong> {m[2]}
+                      <strong style={{ color: "var(--cta-blue)", fontWeight: 800 }}>{m[1].trim()}:</strong> {renderInline(m[2])}
                     </p>
                   );
                 }
@@ -174,13 +191,13 @@ export default function RideDescriptionEditor({
                         fontStyle: "normal",
                       }}
                     >
-                      {t}
+                      {renderInline(t)}
                     </h3>
                   );
                 }
                 return (
                   <p key={i} style={{ margin: "0 0 10px" }}>
-                    {line}
+                    {description ? renderInline(line) : line}
                   </p>
                 );
               });
