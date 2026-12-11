@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { compressImage, jpegFilename } from "@/lib/imageCompression";
 import { deleteStorageFileFromUrl } from "@/lib/supabaseStorage";
 import { thumb } from "@/lib/img";
+import Lightbox from "@/components/Lightbox";
 
 type Props = {
   rideId: string;
@@ -18,6 +19,7 @@ export default function RideGalleryEditor({ rideId, gallery, isAdmin }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
 
   if (gallery.length === 0 && !isAdmin) return null;
 
@@ -104,15 +106,18 @@ export default function RideGalleryEditor({ rideId, gallery, isAdmin }: Props) {
         <p style={{ color: "var(--grey)", fontSize: 14 }}>No extra photos added yet.</p>
       ) : (
         <div className="gallery-grid">
-          {gallery.map((url) => (
-            <figure key={url}>
+          {gallery.map((url, idx) => (
+            <figure key={url} style={{ cursor: "zoom-in" }} onClick={() => setViewing(idx)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={thumb(url, 384)} alt="" />
               {isAdmin && (
                 <button
                   type="button"
                   aria-label="Remove photo"
-                  onClick={() => handleRemove(url)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemove(url);
+                  }}
                   style={{
                     position: "absolute",
                     top: 8,
@@ -134,6 +139,7 @@ export default function RideGalleryEditor({ rideId, gallery, isAdmin }: Props) {
           ))}
         </div>
       )}
+      <Lightbox images={gallery} index={viewing} onChange={setViewing} />
     </div>
   );
 }

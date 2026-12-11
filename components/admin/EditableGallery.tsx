@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { compressImage, jpegFilename } from "@/lib/imageCompression";
 import { deleteStorageFileFromUrl } from "@/lib/supabaseStorage";
 import { thumb } from "@/lib/img";
+import Lightbox from "@/components/Lightbox";
 
 export type GalleryImage = {
   id: string;
@@ -34,6 +35,7 @@ export default function EditableGallery({
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [managing, setManaging] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -149,10 +151,13 @@ export default function EditableGallery({
         {images.map((img, i) => (
           <figure
             key={img.id}
+            onClick={() => {
+              if (!managing) setViewing(i);
+            }}
             style={
               singleImage
-                ? { position: "relative", margin: 0 }
-                : { position: "relative" }
+                ? { position: "relative", margin: 0, cursor: managing ? undefined : "zoom-in" }
+                : { position: "relative", cursor: managing ? undefined : "zoom-in" }
             }
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -229,6 +234,7 @@ export default function EditableGallery({
           {error && <div style={{ color: "#a3312a", fontSize: 12.5, marginTop: 8 }}>{error}</div>}
         </div>
       )}
+      <Lightbox images={images.map((x) => x.image_url)} index={viewing} onChange={setViewing} />
     </div>
   );
 }
