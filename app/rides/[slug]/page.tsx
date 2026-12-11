@@ -252,26 +252,16 @@ export default async function RideDetailPage({
                 isAdmin={isAdmin}
               />
             <div style={{ marginTop: 22 }}>
-              <RideParticipantsEditor
+            <RideGalleryEditor rideId={ride.id} gallery={(ride.gallery as string[]) ?? []} isAdmin={isAdmin} />
+
+            {isAdmin && (
+              <RideWhatsAppCardPicker
                 rideId={ride.id}
-                isAdmin={isAdmin}
-                sharedKm={totalKm}
-                participants={participants.map((p) => ({
-                  id: p.id,
-                  member_id: p.member_id,
-                  rider_name: p.rider_name,
-                  member: p.member_id ? memberById.get(p.member_id) ?? null : null,
-                }))}
+                gallery={(ride.gallery as string[]) ?? []}
+                currentUrl={ride.whatsapp_card_photo_url}
               />
-            </div>
-            {viewerMember && !viewerIsParticipant && (
-              <div style={{ textAlign: "center", marginTop: 16 }}>
-                <AddMeToRideButton
-                  rideId={ride.id}
-                  initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
-                />
-              </div>
             )}
+            </div>
             </div>
           </div>
         </div>
@@ -291,14 +281,26 @@ export default async function RideDetailPage({
           </div>
 
           <aside className="ride-side">
-            <RideGalleryEditor rideId={ride.id} gallery={(ride.gallery as string[]) ?? []} isAdmin={isAdmin} />
-
-            {isAdmin && (
-              <RideWhatsAppCardPicker
+            <div style={{ marginTop: 22 }}>
+              <RideParticipantsEditor
                 rideId={ride.id}
-                gallery={(ride.gallery as string[]) ?? []}
-                currentUrl={ride.whatsapp_card_photo_url}
+                isAdmin={isAdmin}
+                sharedKm={totalKm}
+                participants={participants.map((p) => ({
+                  id: p.id,
+                  member_id: p.member_id,
+                  rider_name: p.rider_name,
+                  member: p.member_id ? memberById.get(p.member_id) ?? null : null,
+                }))}
               />
+            </div>
+            {viewerMember && !viewerIsParticipant && (
+              <div style={{ textAlign: "center", marginTop: 16 }}>
+                <AddMeToRideButton
+                  rideId={ride.id}
+                  initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
+                />
+              </div>
             )}
           </aside>
         </div>
