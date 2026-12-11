@@ -256,62 +256,59 @@ export default async function RideDetailPage({
         </div>
       </section>
 
-      <section style={{ paddingTop: 0, paddingBottom: 20 }}>
-        <div className="container" style={{ maxWidth: 780 }}>
-          <h2 style={{ fontSize: 18, color: "var(--navy)", marginBottom: 14, marginTop: 40 }}>The Ride</h2>
-          <RideHighlights description={ride.description} />
-          <RideDescriptionEditor
-            rideId={ride.id}
-            description={ride.description}
-            fallbackText={fallbackDescription}
-            isAdmin={isAdmin}
-          />
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 0, paddingBottom: 40 }}>
-        <div className="container" style={{ maxWidth: 780 }}>
-          <div
-            style={{
-              background: "var(--mint)",
-              borderRadius: 14,
-              padding: 24,
-            }}
-          >
-            <RideParticipantsEditor
+      <section style={{ paddingTop: 0, paddingBottom: 60 }}>
+        <div className="container ride-two-col">
+          <div className="ride-main">
+            <h2 style={{ fontSize: 18, color: "var(--navy)", marginBottom: 14, marginTop: 40 }}>The Ride</h2>
+            <RideHighlights description={ride.description} />
+            <RideDescriptionEditor
               rideId={ride.id}
+              description={ride.description}
+              fallbackText={fallbackDescription}
               isAdmin={isAdmin}
-              sharedKm={totalKm}
-              participants={participants.map((p) => ({
-                id: p.id,
-                member_id: p.member_id,
-                rider_name: p.rider_name,
-                member: p.member_id ? memberById.get(p.member_id) ?? null : null,
-              }))}
             />
           </div>
-          {viewerMember && !viewerIsParticipant && (
-            <div style={{ textAlign: "center", marginTop: 16 }}>
-              <AddMeToRideButton
+
+          <aside className="ride-side">
+            <RideGalleryEditor rideId={ride.id} gallery={(ride.gallery as string[]) ?? []} isAdmin={isAdmin} />
+
+            {isAdmin && (
+              <RideWhatsAppCardPicker
                 rideId={ride.id}
-                initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
+                gallery={(ride.gallery as string[]) ?? []}
+                currentUrl={ride.whatsapp_card_photo_url}
+              />
+            )}
+
+            <div
+              style={{
+                background: "var(--mint)",
+                borderRadius: 14,
+                padding: 22,
+                marginTop: 28,
+              }}
+            >
+              <RideParticipantsEditor
+                rideId={ride.id}
+                isAdmin={isAdmin}
+                sharedKm={totalKm}
+                participants={participants.map((p) => ({
+                  id: p.id,
+                  member_id: p.member_id,
+                  rider_name: p.rider_name,
+                  member: p.member_id ? memberById.get(p.member_id) ?? null : null,
+                }))}
               />
             </div>
-          )}
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 0, paddingBottom: 60 }}>
-        <div className="container" style={{ maxWidth: 900 }}>
-          <RideGalleryEditor rideId={ride.id} gallery={(ride.gallery as string[]) ?? []} isAdmin={isAdmin} />
-
-          {isAdmin && (
-            <RideWhatsAppCardPicker
-              rideId={ride.id}
-              gallery={(ride.gallery as string[]) ?? []}
-              currentUrl={ride.whatsapp_card_photo_url}
-            />
-          )}
+            {viewerMember && !viewerIsParticipant && (
+              <div style={{ textAlign: "center", marginTop: 16 }}>
+                <AddMeToRideButton
+                  rideId={ride.id}
+                  initialStatus={(viewerJoinRequest?.status as "pending" | "rejected" | undefined) ?? null}
+                />
+              </div>
+            )}
+          </aside>
         </div>
       </section>
     </>
