@@ -122,6 +122,13 @@ export default function EliteProfileView({
   const circleRiders = isSuspended ? [] : coRiders.filter((r) => r.profile_photo_url);
 
   return (
+    <>
+    {/* These fonts are only needed on the Elite profile pages */}
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Oswald:500,600,700|Caveat:500,600,700|Inter:400,600,700&display=swap"
+      precedence="default"
+    />
     <div
       className="elite-page"
       style={{
@@ -381,5 +388,6 @@ export default function EliteProfileView({
         viewerRequestPending={viewerRequestPending}
       />
     </div>
+    </>
   );
 }
