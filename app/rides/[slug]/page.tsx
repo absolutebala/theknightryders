@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .eq("slug", slug)
     .maybeSingle();
   if (!ride) return {};
-  const place = ride.destination || cleanRideTitle(ride.title);
+  const place = cleanRideTitle(ride.title);
   const fallback = `Ride story, route and photos from The Knight Ryders group ride to ${place}${
     ride.ride_date ? ` on ${new Date(ride.ride_date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}` : ""
   }. A group bike riding community in Chennai.`;
@@ -122,6 +122,7 @@ export default async function RideDetailPage({
   const riderCount = participants.length;
   const rideNumber = ride.ride_number ? `#${ride.ride_number}` : null;
   const destination = ride.destination || cleanRideTitle(ride.title);
+  const rideName = cleanRideTitle(ride.title);
   const detectedTerrain = findTerrainMentions([{ title: ride.title, ride_date: ride.ride_date }]);
   const autoTerrain = detectedTerrain.length > 0 ? detectedTerrain[0] : "Open Road";
 
@@ -205,7 +206,7 @@ export default async function RideDetailPage({
             className="ride-hero-title"
             style={{ color: "#fff", fontSize: 42, fontWeight: 800, lineHeight: 1.1, margin: 0, maxWidth: 800 }}
           >
-            {destination}
+            {rideName}
           </h1>
         </div>
       </div>
@@ -233,7 +234,7 @@ export default async function RideDetailPage({
                   destination={destination}
                   riderCount={participants.length}
                   rideTitle={ride.title}
-                  rideDisplayName={destination}
+                  rideDisplayName={rideName}
                   rideNumber={ride.ride_number}
                 />
               </div>
