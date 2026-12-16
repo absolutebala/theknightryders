@@ -23,11 +23,25 @@ export default function RideWhatsAppCardPicker({
     setError(null);
     const supabase = createClient();
     const { error } = await supabase.rpc("set_ride_whatsapp_card_photo", { target_ride_id: rideId, new_url: url });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       setError(error.message);
       return;
     }
+    // The ride's banner follows the WhatsApp photo, so the page, the Past Rides
+    // list and the home page all show the same picture.
+    if (url) {
+      const { error: heroError } = await supabase
+        .from("rides")
+        .update({ hero_image_url: url, hero_image_position: 50 })
+        .eq("id", rideId);
+      if (heroError) {
+        setBusy(false);
+        setError("WhatsApp photo saved, but the banner could not be updated: " + heroError.message);
+        return;
+      }
+    }
+    setBusy(false);
     setOpen(false);
     router.refresh();
   }
@@ -47,7 +61,7 @@ export default function RideWhatsAppCardPicker({
       {open && (
         <div style={{ marginTop: 10 }}>
           <p style={{ fontSize: 12, color: "var(--grey)", marginBottom: 10 }}>
-            Pick which gallery photo visitors can download as a WhatsApp Status card for this ride.
+            Pick which gallery photo visitors can download as a WhatsApp Status card for this ride. It also becomes the ride's banner photo.
           </p>
           {error && <div style={{ color: "#a3312a", fontSize: 12, marginBottom: 8 }}>{error}</div>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: 8 }}>
