@@ -130,6 +130,10 @@ export function parseRideDetails(description: string | null): RideDetail[] {
     found.set(alias.key, list);
   }
 
+  // Duration is only trusted when BOTH times were written explicitly as
+  // "Flag off: ..." and "Reached: ..." lines, not guessed from the story.
+  const explicitKeys = new Set(found.keys());
+
   // 2) Anything still missing is pulled from the ordinary prose.
   const prose = extractFromProse(description);
   for (const [k, v] of prose) if (!found.has(k)) found.set(k, v);
@@ -139,13 +143,12 @@ export function parseRideDetails(description: string | null): RideDetail[] {
     const values = found.get(alias.key);
     if (!values) continue;
     details.push({ key: alias.key, label: alias.label, icon: alias.icon, value: values.join(" \u00b7 "), wide: alias.wide });
-    if (alias.key === "reached") {
+    if (alias.key === "reached" && explicitKeys.has("flagoff") && explicitKeys.has("reached")) {
       const start = found.get("flagoff");
       const startMin = start ? parseTimeMinutes(start[0]) : null;
       const endMin = parseTimeMinutes(values[0]);
-      if (startMin !== null && endMin !== null) {
-        let diff = endMin - startMin;
-        if (diff <= 0) diff += 24 * 60;
+      if (startMin !== null && endMin !== null && endMin > startMin) {
+        const diff = endMin - startMin;
         details.push({ key: "duration", label: "Total Duration", icon: "\u23f1\ufe0f", value: formatDuration(diff), wide: false });
       }
     }
@@ -238,9 +241,10 @@ export function parseRideDays(description: string | null): RideDay[] | null {
     if (reachTime) rows.push({ label: "Reached", icon: "\u{1F4CD}", value: [reachTime, reachPlace].filter(Boolean).join(", ") });
     const sMin = startTime ? parseTimeMinutes(startTime) : null;
     const eMin = reachTime ? parseTimeMinutes(reachTime) : null;
-    if (sMin !== null && eMin !== null) {
-      let diff = eMin - sMin;
-      if (diff <= 0) diff += 24 * 60;
+    // Only when the "reached" sentence actually names the day's destination.
+    const reachedDestination = !!(to && reachSentence && reachSentence.toLowerCase().includes(to.toLowerCase()));
+    if (sMin !== null && eMin !== null && eMin > sMin && reachedDestination) {
+      const diff = eMin - sMin;
       rows.push({ label: "Duration", icon: "⏱️", value: formatDuration(diff) });
     }
 
